@@ -81,8 +81,6 @@ function redactReport(report: ErrorReport): ErrorReport {
     url: typeof report.url === "string" ? scrubString(report.url) : report.url,
   };
 }
-=======
-
 class ErrorReporter {
   private errors: ErrorReport[] = [];
   private listeners: Set<(errors: ErrorReport[]) => void> = new Set();
