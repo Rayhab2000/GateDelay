@@ -399,29 +399,21 @@ export class SettingsService {
 
   constructor() {
     if (typeof window !== "undefined") {
-      try {
-        migrateLegacySettings();
-        const storedBrowser = localStorage.getItem(BROWSER_SETTINGS_KEY);
-        if (storedBrowser) {
-          this.browserSettings = mergeBrowserSettings(JSON.parse(storedBrowser));
-          this.persistenceStatus = "persisted";
-        }
-      } catch (e) {
       const storage = getStorage();
       if (!storage) {
-        // Storage is blocked: operate in memory-only mode and report it.
         this.persistenceStatus = "session-only";
-      } else {
-        try {
-          const stored = safeGetItem(STORAGE_KEY);
-          if (stored) {
-            this.settings = mergePersistedSettings(JSON.parse(stored));
-            this.persistenceStatus = "persisted";
-          }
-        } catch (e) {
-          this.persistenceStatus = "session-only";
-          reportError("Failed to load settings from localStorage", e);
+      }
+
+      try {
+        migrateLegacySettings();
+        const storedBrowser = safeGetItem(BROWSER_SETTINGS_KEY);
+        if (storedBrowser) {
+          this.browserSettings = mergeBrowserSettings(JSON.parse(storedBrowser));
+          this.persistenceStatus = storage ? "persisted" : "session-only";
         }
+      } catch (error) {
+        this.persistenceStatus = "session-only";
+        reportError("Failed to load settings from localStorage", error);
       }
       this.settings = composeSettings(this.browserSettings, this.accountTrading);
       this.registerStorageListener();
